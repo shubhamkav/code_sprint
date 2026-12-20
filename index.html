@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CodeSprint — Participant Portal | TechYug’26</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./index.html">
+          <span class="brand-mark" aria-hidden="true">C/</span>
+          <span>CodeSprint</span>
+          <span class="brand-sub">TechYug’26 &middot; User Portal</span>
+        </a>
+
+        <div class="topbar-right">
+          <span class="badge badge-emerald" id="conn-badge" hidden>LIVE</span>
+          <span class="timer-pill" id="header-timer" hidden>02:00:00</span>
+          <span class="badge badge-neutral" id="header-user-badge" hidden></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="logout-btn" hidden>Logout</button>
+          <a href="./admin.html" class="btn btn-secondary btn-sm">Admin Portal</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: Participant Login -->
+    <main class="center-stage" id="view-login">
+      <div class="stage-bg" aria-hidden="true">
+        <img src="./assets/hero-bg.jpg" alt="" />
+      </div>
+
+      <section class="auth-card" aria-labelledby="login-title">
+        <span class="badge badge-cyan">INDIVIDUAL ENTRY &middot; C LANGUAGE</span>
+        <h1 id="login-title">Participant Login</h1>
+        <p>Enter your unique Participant ID and Access Code issued by the TechYug’26 coordinator.</p>
+
+        <div id="login-error" class="alert alert-error" role="alert" hidden></div>
+
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="part-id">Participant ID</label>
+            <input type="text" id="part-id" placeholder="e.g. CS26-P01" autocomplete="username" required />
+          </div>
+
+          <div class="field">
+            <label for="part-code">Unique Access Code (Password)</label>
+            <input type="password" id="part-code" placeholder="e.g. SPR7-K2M4" autocomplete="current-password" required />
+          </div>
+
+          <div class="field">
+            <label for="part-name">Your Name <span class="dim">(optional)</span></label>
+            <input type="text" id="part-name" placeholder="Full name for judge sheet" autocomplete="name" />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="inline-size: 100%; margin-block-start: 0.25rem;">
+            Enter Competition Portal
+          </button>
+        </form>
+
+        <div class="sync-note">
+          Connected to the live CodeSprint server &mdash; Admin approvals, the 2:00 hr timer, and code submissions sync in real time across all 11 participant laptops &amp; phones.
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: Waiting Lobby (Allowed, waiting for Admin to start 2hr timer) -->
+    <main class="center-stage" id="view-lobby" hidden>
+      <div class="stage-bg" aria-hidden="true">
+        <img src="./assets/hero-bg.jpg" alt="" />
+      </div>
+
+      <section class="auth-card" aria-labelledby="lobby-title">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span class="badge badge-emerald">ACCESS ALLOWED BY ADMIN</span>
+        </div>
+        <h1 id="lobby-title">You’re In the Lobby</h1>
+        <p id="lobby-desc">
+          Your participant ID has been approved. Please wait here &mdash; all 6 C debugging questions will appear automatically the moment Admin starts the 2:00 hr timer.
+        </p>
+
+        <div class="io-box" style="margin-block-end: 1rem;">
+          <span>Contest Rules Reminder</span>
+          <pre>Language       : C
+Questions      : 6 Debugging Programs
+Time Limit     : 2:00 Hours
+Participation  : Individual Only
+Line Edits     : Stay within each problem's cap
+Results        : Visible only on Admin Portal after contest</pre>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.82rem;">
+          <span class="muted">Status: <strong style="color: var(--amber);">Waiting for Timer Start</strong></span>
+          <span class="mono dim" id="lobby-id-label">CS26-P01</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 3: Active Contest (6 C Questions + 2:00 hr Timer) -->
+    <main class="page-main container" id="view-contest" hidden>
+      <div id="paused-banner" class="alert alert-warn" hidden>
+        <strong>Timer Paused by Admin.</strong> Editing is temporarily locked until Admin resumes the contest clock.
+      </div>
+
+      <div class="contest-bar">
+        <div class="q-tabs" role="tablist" aria-label="6 C debugging questions" id="q-tabs"></div>
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <span class="mono muted" style="font-size: 0.78rem;" id="saved-count-label">0 / 6 Saved</span>
+          <button type="button" class="btn btn-emerald btn-sm" id="final-submit-btn">Final Submit All</button>
+        </div>
+      </div>
+
+      <div class="arena-grid">
+        <!-- Left Brief Panel -->
+        <aside class="card brief-panel">
+          <div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-end: 0.45rem;">
+              <span class="badge badge-cyan" id="q-code">Code 1</span>
+              <span class="badge badge-neutral" id="q-diff">Easy</span>
+            </div>
+            <h1 id="q-title" style="font-family: var(--font-display); font-size: 1.25rem; margin: 0 0 0.4rem;">Question</h1>
+            <p id="q-desc" class="muted" style="margin: 0; font-size: 0.88rem;"></p>
+          </div>
+
+          <div class="io-box">
+            <span>Sample Input</span>
+            <pre id="q-in"></pre>
+          </div>
+
+          <div class="io-box">
+            <span>Expected Output</span>
+            <pre id="q-out"></pre>
+          </div>
+
+          <div class="budget-box" id="budget-box">
+            <div class="budget-row">
+              <span>Lines Modified</span>
+              <strong id="budget-text">0 / 2 lines</strong>
+            </div>
+            <div class="budget-track" aria-hidden="true">
+              <div class="budget-fill" id="budget-fill"></div>
+            </div>
+            <div id="budget-hint" class="muted" style="font-size: 0.75rem; margin-block-start: 0.35rem;">
+              Make minimal changes within the line limit.
+            </div>
+          </div>
+
+          <div class="alert alert-info" style="margin: 0; font-size: 0.78rem;">
+            Total points and judge evaluations are hidden on the participant screen and revealed exclusively on the Admin Portal after the 2:00 hr contest ends.
+          </div>
+        </aside>
+
+        <!-- Right Editor Panel -->
+        <section class="editor-shell" aria-label="C code editor">
+          <div class="editor-head">
+            <div class="mono" style="font-size: 0.8rem; color: var(--muted);">
+              <span style="color: var(--cyan);" aria-hidden="true">&bull;</span>
+              <span id="q-filename">code_1.c</span>
+            </div>
+            <div style="display: flex; gap: 0.45rem;">
+              <button type="button" class="btn btn-secondary btn-sm" id="toggle-diff-btn" aria-pressed="false">Inspect Diff</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="reset-code-btn">Reset Original</button>
+            </div>
+          </div>
+
+          <div class="editor-area" id="editor-wrap">
+            <div class="gutter" id="editor-gutter" aria-hidden="true">1</div>
+            <label for="code-editor" class="mono" style="position:absolute;clip-path:inset(50%);inline-size:1px;block-size:1px;overflow:hidden;">C source editor</label>
+            <textarea id="code-editor" class="code-input" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          </div>
+
+          <div class="diff-view" id="diff-wrap" hidden></div>
+
+          <div class="editor-foot">
+            <span class="mono dim" style="font-size: 0.76rem;" id="save-status">Draft auto-syncs to server as you type</span>
+            <button type="button" class="btn btn-primary btn-sm" id="save-btn">Save Code</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- VIEW 4: Completed / Time Up (NO POINTS SHOWN ON USER PAGE) -->
+    <main class="center-stage" id="view-done" hidden>
+      <div class="stage-bg" aria-hidden="true">
+        <img src="./assets/hero-bg.jpg" alt="" />
+      </div>
+
+      <section class="auth-card" style="inline-size: min(540px, 100%);" aria-labelledby="done-title">
+        <span class="badge badge-emerald" id="done-badge">SUBMISSION RECORDED</span>
+        <h1 id="done-title">Contest Completed</h1>
+        <p id="done-msg">
+          Your C programs have been safely recorded on the contest server. <strong>Scores and total points are not displayed on the participant portal</strong> &mdash; final results are visible only on the Admin Portal.
+        </p>
+
+        <div class="table-wrap" style="margin-block-end: 1.15rem;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Recorded</th>
+                <th>Lines Modified</th>
+              </tr>
+            </thead>
+            <tbody id="done-summary-tbody"></tbody>
+          </table>
+        </div>
+
+        <p class="dim" style="margin: 0; font-size: 0.8rem;">
+          CodeSprint &mdash; TechYug’26 &middot; Judges’ decision is final &amp; binding.
+        </p>
+      </section>
+    </main>
+
+    <!-- Confirm Final Submit Dialog -->
+    <dialog id="confirm-submit-dialog" closedby="any" aria-labelledby="confirm-title">
+      <div class="dialog-head">
+        <h1 id="confirm-title">Submit All 6 Solutions?</h1>
+        <form method="dialog">
+          <button type="submit" class="btn btn-ghost btn-sm" aria-label="Close">Close</button>
+        </form>
+      </div>
+      <div class="dialog-body">
+        <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">
+          Once you submit, your editor locks immediately and your code is sent to the Admin Portal for judging. You will not see your score on this page.
+        </p>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <form method="dialog"><button type="submit" class="btn btn-secondary btn-sm">Keep Coding</button></form>
+          <button type="button" class="btn btn-emerald btn-sm" id="confirm-submit-yes">Yes, Submit Now</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./user.js"></script>
+  </body>
+</html>
