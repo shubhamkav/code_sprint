@@ -1,10 +1,19 @@
 // ==========================================================================
+<<<<<<< HEAD
 // CodeSprint — TechYug'26 Shared Constants, Questions, Diff & Scoring Engine
 // (Isomorphic: used by both Node.js server.js and Browser ES modules)
 // ==========================================================================
 
 export const SESSION_USER_TOKEN_KEY = 'codesprint_ty26_user_token_v3';
 export const SESSION_ADMIN_TOKEN_KEY = 'codesprint_ty26_admin_token_v3';
+=======
+// CodeSprint — TechYug'26 Shared State, Credentials, Questions & Sync
+// ==========================================================================
+
+export const STORAGE_KEY = 'codesprint_ty26_portal_state_v2';
+export const SESSION_USER_KEY = 'codesprint_ty26_active_user_v2';
+export const SESSION_ADMIN_KEY = 'codesprint_ty26_active_admin_v2';
+>>>>>>> 8719d0cd67e07ea66774d87e32cc51f362609012
 export const CONTEST_DURATION_MS = 2 * 60 * 60 * 1000; // 2 hours
 
 export const ADMIN_CREDENTIALS = {
@@ -241,11 +250,16 @@ int main(void) {
   },
 ];
 
+<<<<<<< HEAD
 // Public question shape sent to participants (no grading regexes exposed!)
 export const PUBLIC_QUESTIONS = QUESTIONS.map(({ checks, points, ...rest }) => rest);
 
 /* ==========================================================================
    Shared Helpers
+=======
+/* ==========================================================================
+   Utilities & Real-Time Cross-Tab Sync
+>>>>>>> 8719d0cd67e07ea66774d87e32cc51f362609012
    ========================================================================== */
 export const escapeHtml = (str) =>
   String(str ?? '')
@@ -263,18 +277,122 @@ export function formatHMS(ms) {
   return [h, m, s].map((n) => String(n).padStart(2, '0')).join(':');
 }
 
+<<<<<<< HEAD
 export function getRemainingMs(timer, clockOffsetMs = 0) {
   if (!timer) return CONTEST_DURATION_MS;
   const now = Date.now() + clockOffsetMs;
   if (timer.status === 'running' && timer.endsAt) {
     return Math.max(0, timer.endsAt - now);
+=======
+function createInitialState() {
+  const participants = {};
+  for (const p of PARTICIPANTS) {
+    participants[p.id] = {
+      id: p.id,
+      allowed: false,
+      name: '',
+      loggedInAt: null,
+      submittedAt: null,
+      answers: {}, // { 'code-1': '...c code...' }
+      savedAt: {}, // { 'code-1': timestamp }
+    };
+  }
+  return {
+    timer: {
+      status: 'idle', // 'idle' | 'running' | 'paused' | 'ended'
+      startedAt: null,
+      endsAt: null,
+      remainingMs: CONTEST_DURATION_MS,
+      endedAt: null,
+    },
+    participants,
+    updatedAt: Date.now(),
+  };
+}
+
+const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('codesprint_ty26_sync') : null;
+
+export function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createInitialState();
+    const parsed = JSON.parse(raw);
+    const base = createInitialState();
+    return {
+      timer: { ...base.timer, ...(parsed.timer || {}) },
+      participants: Object.fromEntries(
+        PARTICIPANTS.map((p) => [
+          p.id,
+          { ...base.participants[p.id], ...(parsed.participants?.[p.id] || {}) },
+        ])
+      ),
+      updatedAt: parsed.updatedAt || Date.now(),
+    };
+  } catch {
+    return createInitialState();
+  }
+}
+
+export function saveState(nextState) {
+  const finalized = { ...nextState, updatedAt: Date.now() };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(finalized));
+  } catch { /* ignore quota */ }
+  channel?.postMessage({ type: 'state-updated', at: finalized.updatedAt });
+  return finalized;
+}
+
+export function updateState(mutator) {
+  const state = loadState();
+  mutator(state);
+  return saveState(state);
+}
+
+export function resetAllState() {
+  return saveState(createInitialState());
+}
+
+export function subscribeState(callback) {
+  const onStorage = (e) => {
+    if (e.key === STORAGE_KEY) callback(loadState());
+  };
+  const onMsg = () => callback(loadState());
+  window.addEventListener('storage', onStorage);
+  channel?.addEventListener('message', onMsg);
+  return () => {
+    window.removeEventListener('storage', onStorage);
+    channel?.removeEventListener('message', onMsg);
+  };
+}
+
+export function getRemainingMs(timer) {
+  if (!timer) return CONTEST_DURATION_MS;
+  if (timer.status === 'running' && timer.endsAt) {
+    return Math.max(0, timer.endsAt - Date.now());
+>>>>>>> 8719d0cd67e07ea66774d87e32cc51f362609012
   }
   if (timer.status === 'ended') return 0;
   return Math.max(0, timer.remainingMs ?? CONTEST_DURATION_MS);
 }
 
+<<<<<<< HEAD
 /* ==========================================================================
    Line Diff & Scoring Engine
+=======
+export function checkAndFinalizeTimer(state) {
+  if (state.timer.status === 'running' && state.timer.endsAt && Date.now() >= state.timer.endsAt) {
+    state.timer.status = 'ended';
+    state.timer.remainingMs = 0;
+    state.timer.endedAt = state.timer.endsAt;
+    saveState(state);
+    return true;
+  }
+  return false;
+}
+
+/* ==========================================================================
+   Line Diff & Scoring Engine (Used in User Diff Counter & Admin Results)
+>>>>>>> 8719d0cd67e07ea66774d87e32cc51f362609012
    ========================================================================== */
 export function computeLineDiff(origText, currText) {
   const a = String(origText ?? '').replace(/\r\n/g, '\n').split('\n');
