@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CodeSprint — Admin Portal | TechYug’26</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="./admin.html">
+          <span class="brand-mark" aria-hidden="true">A/</span>
+          <span>CodeSprint</span>
+          <span class="brand-sub">TechYug’26 &middot; Admin Portal</span>
+        </a>
+
+        <div class="topbar-right">
+          <span class="timer-pill" id="admin-header-timer" hidden>02:00:00</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="admin-logout-btn" hidden>Logout</button>
+          <a href="./index.html" class="btn btn-secondary btn-sm">User Portal</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Admin Login -->
+    <main class="center-stage" id="admin-login-view">
+      <div class="stage-bg" aria-hidden="true">
+        <img src="./assets/hero-bg.jpg" alt="" />
+      </div>
+
+      <section class="auth-card" aria-labelledby="admin-login-title">
+        <span class="badge badge-amber">RESTRICTED &middot; ORGANIZER CONTROL</span>
+        <h1 id="admin-login-title">Admin Sign In</h1>
+        <p>Sign in to manage the 11 participant entries, control the 2:00 hr contest timer, and view total points after the contest ends.</p>
+
+        <div id="admin-login-error" class="alert alert-error" role="alert" hidden></div>
+
+        <form id="admin-login-form" novalidate>
+          <div class="field">
+            <label for="admin-id">Admin ID</label>
+            <input type="text" id="admin-id" autocomplete="username" placeholder="Enter admin ID" required />
+          </div>
+
+          <div class="field">
+            <label for="admin-pass">Password</label>
+            <input type="password" id="admin-pass" autocomplete="current-password" placeholder="Enter password" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="inline-size: 100%; margin-block-start: 0.25rem;">
+            Open Admin Control Panel
+          </button>
+        </form>
+
+        <div class="sync-note">
+          Real-time sync is powered by browser <code>localStorage</code> + <code>BroadcastChannel</code>. Open User Portal in another tab or window to test live access approval and timer sync instantly.
+        </div>
+      </section>
+    </main>
+
+    <!-- Admin Dashboard -->
+    <main class="page-main container" id="admin-dashboard-view" hidden>
+      <div class="section-stack">
+        <!-- Timer & Contest Controls -->
+        <section class="card admin-controls-card" aria-label="Contest timer controls">
+          <div>
+            <div style="display: flex; align-items: center; gap: 0.6rem; margin-block-end: 0.35rem;">
+              <span class="mono muted" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em;">2:00 HR Contest Clock</span>
+              <span class="badge badge-neutral" id="contest-status-badge">NOT STARTED</span>
+            </div>
+            <div class="admin-timer-big" id="admin-timer-big">02:00:00</div>
+          </div>
+
+          <div class="control-btns">
+            <button type="button" class="btn btn-emerald" id="btn-start-timer">Start 2:00 hr Timer</button>
+            <button type="button" class="btn btn-secondary" id="btn-pause-timer" hidden>Pause</button>
+            <button type="button" class="btn btn-emerald" id="btn-resume-timer" hidden>Resume</button>
+            <button type="button" class="btn btn-danger" id="btn-end-contest" hidden>End Contest &amp; Show Points</button>
+            <button type="button" class="btn btn-ghost" id="btn-reset-contest">Reset All</button>
+          </div>
+        </section>
+
+        <!-- KPI Summary -->
+        <section class="kpi-grid" aria-label="Competition overview stats">
+          <div class="kpi-card">
+            <div class="kpi-label">Allowed Seats</div>
+            <div class="kpi-val" id="kpi-allowed" style="color: var(--emerald);">0 / 11</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Logged In</div>
+            <div class="kpi-val" id="kpi-online" style="color: var(--cyan);">0 / 11</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Submitted</div>
+            <div class="kpi-val" id="kpi-submitted">0 / 11</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Questions / Max Pts</div>
+            <div class="kpi-val">6 / 600</div>
+          </div>
+        </section>
+
+        <!-- 11 Participants Credentials & Access Table -->
+        <section class="card" aria-labelledby="participants-heading">
+          <div class="card-header">
+            <div>
+              <h2 id="participants-heading">11 Individual Participants &mdash; Access Control</h2>
+              <p class="muted" style="margin: 0.2rem 0 0; font-size: 0.82rem;">
+                Approve participants individually or allow all at once. Only allowed IDs can log into the User Portal.
+              </p>
+            </div>
+            <div class="control-btns">
+              <button type="button" class="btn btn-emerald btn-sm" id="btn-allow-all">Allow All 11</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btn-lock-all">Lock All</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-creds">Copy All IDs &amp; Codes</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-print-page">Print</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Participant ID</th>
+                  <th>Unique Code (Password)</th>
+                  <th>Name</th>
+                  <th>Status</th>
+                  <th>Modified Qs</th>
+                  <th>Access Control</th>
+                </tr>
+              </thead>
+              <tbody id="participants-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Total Points & Results (Admin ONLY) -->
+        <section class="card" aria-labelledby="results-heading">
+          <div class="card-header">
+            <div>
+              <h2 id="results-heading">Total Points &amp; Official Standings (Admin Only)</h2>
+              <p class="muted" style="margin: 0.2rem 0 0; font-size: 0.82rem;">
+                Points are strictly hidden from participants on the User Portal and revealed here after the 2:00 hr contest ends.
+              </p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.55rem;">
+              <label style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: var(--muted); cursor: pointer;">
+                <input type="checkbox" id="toggle-live-scores" style="accent-color: var(--cyan);" />
+                <span>Preview scores before 2hr ends</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="results-locked-msg" class="alert alert-info">
+            Contest has not ended yet. Final total points unlock automatically here when the <strong>2:00 hr timer finishes</strong> (or click <strong>End Contest &amp; Show Points</strong> / enable the preview toggle above).
+          </div>
+
+          <div class="table-wrap" id="results-table-wrap" hidden>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Participant</th>
+                  <th>Total Points</th>
+                  <th>Solved (AC)</th>
+                  <th>Total Edits</th>
+                  <th>Time Taken</th>
+                  <th>Submissions</th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Inspect Participant Code Dialog -->
+    <dialog id="inspect-dialog" closedby="any" aria-labelledby="inspect-title">
+      <div class="dialog-head">
+        <h1 id="inspect-title">Submission Details</h1>
+        <form method="dialog">
+          <button type="submit" class="btn btn-ghost btn-sm" aria-label="Close">Close</button>
+        </form>
+      </div>
+      <div class="dialog-body" id="inspect-body"></div>
+    </dialog>
+
+    <!-- Confirm Reset Dialog -->
+    <dialog id="reset-dialog" closedby="any" aria-labelledby="reset-title">
+      <div class="dialog-head">
+        <h1 id="reset-title">Reset Entire Contest?</h1>
+        <form method="dialog">
+          <button type="submit" class="btn btn-ghost btn-sm" aria-label="Close">Close</button>
+        </form>
+      </div>
+      <div class="dialog-body">
+        <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">
+          This resets the 2:00 hr timer back to idle, locks all 11 participants, and clears saved code submissions. Use this only before starting a fresh round.
+        </p>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <form method="dialog"><button type="submit" class="btn btn-secondary btn-sm">Cancel</button></form>
+          <button type="button" class="btn btn-danger btn-sm" id="confirm-reset-yes">Yes, Reset Contest</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./admin.js"></script>
+  </body>
+</html>
